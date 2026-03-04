@@ -24,6 +24,9 @@ jobs:
       - name: Run Docker container
         run: docker run -d -p 5000:5000 --env-file .env flask-app
 
+      - name: Wait for container to be ready
+        run: sleep 5
+
       - name: Test home route
         run: curl http://localhost:5000
 
