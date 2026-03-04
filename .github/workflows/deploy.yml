@@ -1,0 +1,31 @@
+name: CI Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Create .env file from secrets
+        run: |
+          echo "APP_MESSAGE=${{ secrets.APP_MESSAGE }}" > .env
+          echo "APP_HEALTH=${{ secrets.APP_HEALTH }}" >> .env
+
+      - name: Confirm .env file created
+        run: cat .env
+
+      - name: Build Docker image
+        run: docker build -t flask-app .
+
+      - name: Run Docker container
+        run: docker run -d -p 5000:5000 --env-file .env flask-app
+
+      - name: Test home route
+        run: curl http://localhost:5000
+
+      - name: Test health route
+        run: curl http://localhost:5000/health
